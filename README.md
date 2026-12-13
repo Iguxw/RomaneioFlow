@@ -10,7 +10,7 @@ Em uma operação de entregas com empresas parceiras, algumas cargas chegavam co
 
 ### A solução
 
-Igor Santos criou o RomaneioFlow para automatizar essa etapa. A equipe importa os XMLs das NF-e, informa o número do carregamento, o motorista e a placa, e o programa gera um romaneio em PDF com os dados das notas e os campos para assinatura. O documento é anexado ao carregamento e segue com o motorista. Após a entrega, a assinatura do cliente permite à equipe conferir o recebimento.
+Foi-se criado o RomaneioFlow para automatizar essa etapa. A equipe importa os XMLs das NF-e, informa o número do carregamento, o motorista e a placa, e o programa gera um romaneio em PDF com os dados das notas e os campos para assinatura. O documento é anexado ao carregamento e segue com o motorista. Após a entrega, a assinatura do cliente permite à equipe conferir o recebimento.
 
 ## Como usar no Windows
 
