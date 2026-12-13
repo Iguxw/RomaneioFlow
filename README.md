@@ -2,6 +2,16 @@
 
 Aplicativo desktop para organizar cargas e gerar romaneios de entrega em PDF a partir de arquivos XML da NF-e modelo 55. **Idealização e desenvolvimento por Igor Santos.**
 
+## Problema e solução
+
+### O problema
+
+Em uma operação de entregas com empresas parceiras, algumas cargas chegavam com a mercadoria e as notas fiscais, mas sem um comprovante para o motorista colher a assinatura do cliente. Para registrar o recebimento de cada entrega, a equipe precisava montar o romaneio manualmente antes de liberar o carregamento.
+
+### A solução
+
+Igor Santos criou o RomaneioFlow para automatizar essa etapa. A equipe importa os XMLs das NF-e, informa o número do carregamento, o motorista e a placa, e o programa gera um romaneio em PDF com os dados das notas e os campos para assinatura. O documento é anexado ao carregamento e segue com o motorista. Após a entrega, a assinatura do cliente permite à equipe conferir o recebimento.
+
 ## Como usar no Windows
 
 1. Instale o Python 3.13 com Tcl/Tk e `pip`.
