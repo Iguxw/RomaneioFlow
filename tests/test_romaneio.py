@@ -113,14 +113,26 @@ class XmlTests(WorkspaceTest):
 
 
 class PdfTests(WorkspaceTest):
-    def test_pdf_12_notas_em_tres_paginas(self):
-        notas = [self.parse(nfe(numero, nome='Cliente fictício ' + 'W' * 400)) for numero in range(1, 13)]
+    def test_pdf_17_notas_em_tres_paginas(self):
+        notas = [self.parse(nfe(numero, nome='Cliente fictício ' + 'W' * 400)) for numero in range(1, 18)]
         path = self.folder / 'romaneio.pdf'
-        romaneio.RomaneioGenerator({'carregamento': 'C' * 1000}, notas, path).gerar()
+        dados = {'razao': 'Remetente fictício', 'carregamento': 'C' * 1000,
+                 'motorista': 'Motorista Teste', 'placa': 'ABC1D23'}
+        romaneio.RomaneioGenerator(dados, notas, path).gerar()
         pages = PdfReader(path).pages
         self.assertEqual(len(pages), 3)
-        self.assertIn('Página 3/3', pages[-1].extract_text())
-        self.assertIn('NF: 12', pages[-1].extract_text())
+        for index, page in enumerate(pages, start=1):
+            with self.subTest(page=index):
+                content = page.extract_text()
+                self.assertIn(f'Página {index}/3', content)
+                self.assertIn('Relatório de Fechamento de Carga', content)
+                self.assertIn('Remetente fictício', content)
+                self.assertIn('Motorista Teste', content)
+                self.assertIn('ABC1D23', content)
+                self.assertIn('R$ 20.986,50', content)
+                self.assertEqual(content.count('COMPROVANTE DE ENTREGA E ACEITE'), 8 if index <= 2 else 1)
+                self.assertNotIn('PRÉVIA', content)
+        self.assertIn('NF: 17', pages[-1].extract_text())
         self.assertIn('...', pages[0].extract_text())
 
     def test_falha_na_geracao_preserva_pdf_anterior(self):

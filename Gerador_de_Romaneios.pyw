@@ -73,7 +73,7 @@ if __name__ == "__main__":
 from defusedxml import ElementTree as SafeET
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
-from reportlab.lib.colors import HexColor, white
+from reportlab.lib.colors import HexColor
 
 pt = 1.0
 VERSAO = '4.2.0-beta.1'
@@ -89,16 +89,17 @@ MAR_R = 20 * pt
 CW = PAGE_W - MAR_L - MAR_R
 
 P_C1 = 0.16
-P_C2 = 0.58
 P_C3 = 0.26
 
-H_ROW1 = 38 * pt
-H_ROW2 = 22 * pt
-BLOCO_H = 91 * pt
-MAX_BLOCOS = 5
+H_TITULO = 40 * pt
+H_REMETENTE = 34 * pt
+H_CARGA = 28 * pt
+BLOCO_H = 75 * pt
+ESPACO_BLOCOS = 3 * pt
+MAX_BLOCOS = 8
 
 PRETO = HexColor("#000000")
-BRANCO = white
+CINZA_CLARO = HexColor('#f2f2f2')
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -205,12 +206,16 @@ class RomaneioGenerator:
         if destino.suffix.lower() != '.pdf':
             raise ValueError('Salve o romaneio com a extensão .pdf.')
         total_pag = math.ceil(len(self.notas) / MAX_BLOCOS)
+        emitido_em = datetime.now().strftime('%d/%m/%Y %H:%M')
+        total = sum(Decimal(n['valor'].replace('.', '').replace(',', '.')) for n in self.notas)
+        total_formatado = f'{total:,.2f}'.translate(str.maketrans(',.', '.,'))
         with tempfile.TemporaryDirectory(dir=destino.parent) as pasta:
             provisorio = Path(pasta) / 'romaneio.pdf'
             c = canvas.Canvas(str(provisorio), pagesize=A4)
             c.setTitle('Romaneio de Entrega')
             for pagina, inicio in enumerate(range(0, len(self.notas), MAX_BLOCOS), start=1):
-                self._pagina(c, self.notas[inicio:inicio + MAX_BLOCOS], pagina, total_pag)
+                self._pagina(c, self.notas[inicio:inicio + MAX_BLOCOS], pagina, total_pag,
+                             emitido_em, total_formatado)
                 c.showPage()
             c.save()
             provisorio.replace(destino)
@@ -235,41 +240,70 @@ class RomaneioGenerator:
         c.setFont(fonte, tamanho)
         c.drawString(x, y, texto)
 
-    def _pagina(self, c, notas, pag, total):
+    def _pagina(self, c, notas, pag, total, emitido_em, total_formatado):
         y = PAGE_H - MAR_T
-        y = self._cabecalho(c, y, pag, total)
+        y = self._cabecalho(c, y, pag, total, emitido_em, total_formatado)
         for nf in notas:
             y = self._bloco_nf(c, nf, y)
         self._assinaturas_finais(c, y)
 
-    def _cabecalho(self, c, y, pag, total):
+    def _cabecalho(self, c, y, pag, total, emitido_em, total_formatado):
         from reportlab.lib.utils import ImageReader
+
         x = MAR_L
-        def fit(text, xx, yy, width, size=9, bold=False):
-            font = 'Helvetica-Bold' if bold else 'Helvetica'
-            self._texto_ajustado(c, text, xx, yy, width, font, size, minimo=6)
-        c.setFillColor(HexColor('#18354a'))
-        c.roundRect(x,y-33,CW,33,7,stroke=0,fill=1)
-        c.setFillColor(white); c.setFont('Helvetica-Bold',16)
-        c.drawString(x+12,y-22,'PRÉVIA — ROMANEIO' if self.d.get('previa') else 'ROMANEIO DE ENTREGA')
-        c.setFont('Helvetica',8); c.drawRightString(x+CW-12,y-14,f'Página {pag}/{total}')
-        c.drawRightString(x+CW-12,y-25,datetime.now().strftime('%d/%m/%Y %H:%M'))
+        c.setStrokeColor(PRETO)
         c.setFillColor(PRETO)
-        logo=self.d.get('logo',''); offset=0
+        c.setLineWidth(0.8)
+        c.rect(x, y - H_TITULO, CW, H_TITULO, stroke=1, fill=0)
+
+        logo = self.d.get('logo')
         if logo:
-            c.drawImage(ImageReader(io.BytesIO(base64.b64decode(logo))),x+5,y-92,width=70,height=48,preserveAspectRatio=True,anchor='c',mask='auto'); offset=80
-        fit(self.d.get('razao',''),x+8+offset,y-49,CW-16-offset,12,True)
-        fit('CNPJ/CPF: '+(self.d.get('documento') or '—')+'   |   '+self.d.get('telefone',''),x+8+offset,y-63,CW-16-offset)
-        fit(self.d.get('endereco',''),x+8+offset,y-77,CW-16-offset)
-        fit('Transportadora: '+(self.d.get('transportadora') or '—'),x+8+offset,y-89,CW-16-offset,8)
-        c.setFillColor(HexColor('#eaf0f4')); c.roundRect(x,y-133,CW,37,5,stroke=0,fill=1); c.setFillColor(PRETO)
-        fit('Carga: '+self.d.get('carregamento',''),x+8,y-109,140,9,True)
-        fit('Motorista: '+self.d.get('motorista',''),x+155,y-109,265,9,True)
-        fit('Placa: '+self.d.get('placa',''),x+425,y-109,CW-433,9,True)
-        soma=sum(Decimal(n['valor'].replace('.','').replace(',','.')) for n in self.notas)
-        valor=format(soma,',.2f').replace(',','X').replace('.',',').replace('X','.')
-        fit(f'Total da carga: {len(self.notas)} NF(s)   |   R$ {valor}',x+8,y-124,CW-16,9)
-        return y-141
+            imagem = ImageReader(io.BytesIO(base64.b64decode(logo)))
+            c.drawImage(imagem, x + 7, y - H_TITULO + 5, width=85, height=30,
+                        preserveAspectRatio=True, anchor='w', mask='auto')
+        c.setFont('Helvetica-Bold', 12)
+        c.drawCentredString(x + CW / 2, y - 24, 'Relatório de Fechamento de Carga')
+        if self.d.get('previa'):
+            c.setFont('Helvetica-Bold', 7)
+            c.drawCentredString(x + CW / 2, y - 34, 'PRÉVIA')
+        c.setFont('Helvetica', 7)
+        c.drawRightString(x + CW - 7, y - 15, f'Emissão: {emitido_em}')
+        c.drawRightString(x + CW - 7, y - 26, f'Página {pag}/{total}')
+
+        y -= H_TITULO
+        c.rect(x, y - H_REMETENTE, CW, H_REMETENTE, stroke=1, fill=0)
+        c.line(x + CW * 0.64, y, x + CW * 0.64, y - H_REMETENTE)
+        remetente = f"Remetente: {self.d.get('razao', '')}"
+        self._texto_ajustado(c, remetente, x + 7, y - 13, CW * 0.64 - 14, 'Helvetica-Bold', 9, minimo=7)
+        self._texto_ajustado(c, self.d.get('endereco', ''), x + 7, y - 25, CW * 0.64 - 14, 'Helvetica', 7)
+        doc = f"CNPJ/CPF: {self.d.get('documento') or '—'}"
+        telefone = self.d.get('telefone')
+        if telefone:
+            doc += f'  |  {telefone}'
+        direita = x + CW * 0.64 + 7
+        self._texto_ajustado(c, doc, direita, y - 13, CW * 0.36 - 14, 'Helvetica', 7)
+        self._texto_ajustado(c, f"Transportadora: {self.d.get('transportadora') or '—'}",
+                            direita, y - 25, CW * 0.36 - 14, 'Helvetica', 7)
+
+        y -= H_REMETENTE
+        c.setFillColor(CINZA_CLARO)
+        c.rect(x, y - H_CARGA, CW, H_CARGA, stroke=1, fill=1)
+        c.setFillColor(PRETO)
+        campos = (
+            ('Carregamento', self.d.get('carregamento', ''), 0.22),
+            ('Motorista', self.d.get('motorista', ''), 0.39),
+            ('Placa', self.d.get('placa', ''), 0.14),
+            (f'Total da carga · {len(self.notas)} NF(s)', f'R$ {total_formatado}', 0.25),
+        )
+        for rotulo, valor, fracao in campos:
+            if x > MAR_L:
+                c.line(x, y, x, y - H_CARGA)
+            largura = CW * fracao
+            c.setFont('Helvetica', 6.5)
+            c.drawString(x + 7, y - 9, rotulo)
+            self._texto_ajustado(c, valor, x + 7, y - 21, largura - 14, 'Helvetica-Bold', 9, minimo=6)
+            x += largura
+        return y - H_CARGA - ESPACO_BLOCOS
 
     def _bloco_nf(self, c, nf, y):
         x = MAR_L
@@ -281,7 +315,7 @@ class RomaneioGenerator:
         c.rect(x, y - bh, CW, bh, stroke=1, fill=0)
 
         c.setLineWidth(0.5)
-        h_mid = bh * 0.65
+        h_mid = 49
         c.line(x, y - h_mid, x + CW, y - h_mid)
         c.line(x + c1w, y - h_mid, x + c1w, y - bh)
         c.line(x + CW - c3w, y, x + CW - c3w, y - bh)
@@ -289,19 +323,19 @@ class RomaneioGenerator:
         ty = y - 8
         c.setFont("Helvetica", 6)
         c.drawString(
-            x + 2, ty,
+            x + 4, ty,
             "RECEBEMOS OS PRODUTOS CONSTANTES NA NOTA FISCAL INDICADA AO LADO"
         )
 
         max_w = CW - c3w - 8
-        self._texto_ajustado(c, nf.get('empresa', ''), x + 2, ty - 10, max_w, 'Helvetica-Bold', 8)
-        self._texto_ajustado(c, f"Documento: {nf.get('cnpj', '')}", x + 2, ty - 21, max_w, 'Helvetica', 7)
+        self._texto_ajustado(c, nf.get('empresa', ''), x + 4, ty - 10, max_w, 'Helvetica-Bold', 8)
+        self._texto_ajustado(c, f"Documento: {nf.get('cnpj', '')}", x + 4, ty - 20, max_w, 'Helvetica', 7)
         endereco = nf.get('endereco') or 'Endereço não informado no XML'
-        self._texto_ajustado(c, endereco, x + 2, ty - 32, max_w, 'Helvetica', 7)
-        c.setFont("Helvetica-Bold", 6)
+        self._texto_ajustado(c, endereco, x + 4, ty - 29, max_w, 'Helvetica', 7)
+        c.setFont('Helvetica-Bold', 5.5)
         c.drawCentredString(
             x + (CW - c3w) / 2,
-            y - h_mid + 4,
+            y - h_mid + 3,
             "COMPROVANTE DE ENTREGA E ACEITE"
         )
 
@@ -323,41 +357,41 @@ class RomaneioGenerator:
         by = y - h_mid
         c.setFont("Helvetica", 6)
         c.drawString(x + 2, by - 8, "DATA DE RECEBIMENTO")
-        c.drawCentredString(x + c1w / 2, by - 22, "_______/_______/_______")
+        c.drawCentredString(x + c1w / 2, by - 20, "_______/_______/_______")
 
         c.setFont("Helvetica", 6)
         c.drawString(
             x + c1w + 5, by - 8,
             "IDENTIFICAÇÃO E ASSINATURA DO CLIENTE / RECEBEDOR"
         )
-        c.drawString(x + CW - c3w - 60, by - 22, "RG / CPF:")
-        c.line(x + c1w + 5, by - 25, x + CW - c3w - 70, by - 25)
+        documento_x = x + CW - c3w - 105
+        c.drawString(documento_x, by - 19, "RG / CPF:")
+        c.line(x + c1w + 5, by - 21, documento_x - 10, by - 21)
+        c.line(documento_x + 30, by - 21, x + CW - c3w - 5, by - 21)
 
         c.setFont("Helvetica-Bold", 6)
         c.drawString(x + CW - c3w + 5, by - 8, "Conferência")
         c.drawString(x + CW - 45, by - 8, "Volume")
         c.drawString(x + CW - 20, by - 8, "Item")
 
-        c.rect(x + CW - c3w + 15, by - 25, 10, 10)
-        c.rect(x + CW - 40, by - 25, 10, 10)
-        c.rect(x + CW - 15, by - 25, 10, 10)
+        c.rect(x + CW - c3w + 15, by - 22, 9, 9)
+        c.rect(x + CW - 40, by - 22, 9, 9)
+        c.rect(x + CW - 15, by - 22, 9, 9)
 
-        return y - bh - 5
+        return y - bh - ESPACO_BLOCOS
 
     def _assinaturas_finais(self, c, y):
         x = MAR_L
-        y -= 30
-        c.setFont("Helvetica-Bold", 10)
-
-        c.drawString(x, y, "Assinatura Motorista:")
-        c.line(x + 105, y, x + 380, y)
-
-        c.drawString(x + 390, y, "Data:")
-        c.line(x + 420, y, x + CW, y)
-
-        y -= 40
-        c.drawString(x, y, "Assinatura:")
-        c.line(x + 65, y, x + 380, y)
+        y -= 25
+        c.setFont('Helvetica', 8)
+        c.setLineWidth(0.5)
+        for inicio, fim, rotulo in (
+            (0, 0.40, 'Assinatura do motorista'),
+            (0.43, 0.81, 'Assinatura do responsável'),
+            (0.84, 1, 'Data'),
+        ):
+            c.line(x + CW * inicio, y, x + CW * fim, y)
+            c.drawCentredString(x + CW * (inicio + fim) / 2, y - 11, rotulo)
 
     @staticmethod
     def _fmt_valor(v):

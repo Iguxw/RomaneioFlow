@@ -10,6 +10,8 @@ Aplicativo desktop para organizar cargas e gerar romaneios de entrega em PDF a p
 4. Clique em **Importar XML** e selecione os arquivos. O programa aceita a NF-e avulsa ou processada e extrai os dados de um documento por arquivo. A validação serve para a importação operacional e não consulta a SEFAZ.
 5. Selecione as notas na ordem desejada e clique em **Gerar romaneio PDF**. Use **Prévia PDF** para conferir o resultado antes de registrar o romaneio e **Exportar CSV** para obter a relação selecionada.
 
+O PDF de fechamento de carga é formatado para impressão em A4. O aplicativo preenche até oito comprovantes por página com os dados dos XMLs selecionados e repete o cabeçalho da carga e os espaços para assinaturas.
+
 Em **Cadastros**, gerencie motoristas e placas, incluindo o veículo padrão do motorista. Em **Empresas**, alterne entre remetentes. **Histórico** aponta para o local original do PDF. **Backup** salva os cadastros e o histórico em JSON. Guarde os PDFs separadamente.
 
 ## Desenvolvimento

@@ -2,6 +2,8 @@
 
 ## 4.2.0-beta.1
 
+- Novo modelo de fechamento de carga em A4, com cabeçalho tabular, até oito comprovantes por página e campos para assinaturas.
+- Preenchimento automático dos comprovantes a partir das NF-e selecionadas. O remetente, os dados da carga e o total aparecem em todas as páginas.
 - Atualização do crédito de autoria na tela Sobre, no código e na documentação.
 
 ## 4.2 Beta — candidata a lançamento
