@@ -1,6 +1,6 @@
 # RomaneioFlow
 
-Aplicativo desktop para organizar cargas e gerar romaneios de entrega em PDF a partir de arquivos XML da NF-e modelo 55. **Idealização e desenvolvimento por Igor Santos.**
+Aplicativo desktop para organizar cargas e gerar romaneios de entrega em PDF a partir de arquivos XML da NF-e modelo 55.
 
 ## Problema e solução
 
