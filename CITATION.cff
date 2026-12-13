@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Se você usar o RomaneioFlow em um trabalho, cite o software com os dados abaixo."
+title: RomaneioFlow
+type: software
+authors:
+  - given-names: Igor
+    family-names: Santos
+version: 4.2.0-beta

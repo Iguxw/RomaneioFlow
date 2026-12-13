@@ -1,0 +1,18 @@
+LICENÇA DE USO GRATUITO — ROMANEIFLOW
+
+Idealização e desenvolvimento por Igor Santos, com apoio de ferramentas de IA.
+
+Os direitos patrimoniais sobre o RomaneioFlow são reservados. Esta licença
+estabelece os termos para o uso da versão publicada.
+
+1. A licença permite baixar e executar a versão publicada, sem cobrança,
+   para fins pessoais, profissionais, empresariais e acadêmicos.
+
+2. A autorização de uso não transfere direitos patrimoniais. Salvo autorização
+   expressa do titular ou exceção legal aplicável, é vedado revender o software,
+   retirar os créditos de autoria ou redistribuir versões modificadas.
+
+3. As bibliotecas de terceiros seguem suas próprias licenças.
+
+4. O software é fornecido no estado em que se encontra, observados os direitos
+   e as garantias que a legislação aplicável torne obrigatórios.
