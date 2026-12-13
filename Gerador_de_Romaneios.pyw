@@ -1,5 +1,5 @@
 # =============================================================
-# RomaneioFlow — idealização e desenvolvimento: Igor Santos (com apoio de IA)
+# RomaneioFlow. Idealização e desenvolvimento por Igor Santos.
 # Consulte LICENSE.txt antes de redistribuir.
 # Versão automática: lê exclusivamente XML de NF-e e exige somente
 # Motorista, Placa e Carregamento.
@@ -76,6 +76,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor, white
 
 pt = 1.0
+VERSAO = '4.2.0-beta.1'
 
 # ═══════════════════════════════════════════════════════════════
 # CONSTANTES DE LAYOUT
@@ -373,7 +374,7 @@ class RomaneioGenerator:
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("RomaneioFlow | 4.2-beta")
+        self.title(f'RomaneioFlow | {VERSAO}')
         self.geometry("1250x760")
         self.minsize(950, 650)
         self.configure(bg="#edf2f6")
@@ -764,7 +765,14 @@ class App(tk.Tk):
         except Exception as e:messagebox.showerror('Restaurar',str(e))
 
     def _about(self):
-        messagebox.showinfo('Sobre','Gerador de Romaneios 4.2-beta\nAplicativo independente de gestão de entregas.\nDados processados localmente.\nIdealização e desenvolvimento: Igor Santos, com apoio de IA.\nNão substitui documentos fiscais oficiais.')
+        messagebox.showinfo(
+            'Sobre',
+            f'RomaneioFlow {VERSAO}\n'
+            'Aplicativo independente de gestão de entregas.\n'
+            'Dados processados localmente.\n'
+            'Idealização e desenvolvimento por Igor Santos.\n'
+            'Não substitui documentos fiscais oficiais.'
+        )
 
     def _selecionar_nfs(self):
         paths = filedialog.askopenfilenames(

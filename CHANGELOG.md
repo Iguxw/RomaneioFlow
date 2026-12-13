@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 4.2.0-beta.1
+
+- Atualização do crédito de autoria na tela Sobre, no código e na documentação.
+
 ## 4.2 Beta — candidata a lançamento
 
 - Importação de XML de uma NF-e modelo 55 por arquivo. Preserva identificadores de destinatários estrangeiros.

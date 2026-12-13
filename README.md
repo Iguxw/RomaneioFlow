@@ -1,6 +1,6 @@
 # RomaneioFlow
 
-Aplicativo desktop para organizar cargas e gerar romaneios de entrega em PDF a partir de arquivos XML da NF-e modelo 55. **Idealização e desenvolvimento por Igor Santos**, com apoio de ferramentas de inteligência artificial.
+Aplicativo desktop para organizar cargas e gerar romaneios de entrega em PDF a partir de arquivos XML da NF-e modelo 55. **Idealização e desenvolvimento por Igor Santos.**
 
 ## Como usar no Windows
 
@@ -25,6 +25,6 @@ No Linux, use `.venv/bin/python` e execute os testes com `xvfb-run -a` quando n�
 
 ## Autoria, licença e dados
 
-O projeto foi idealizado e desenvolvido por **Igor Santos**, com apoio de ferramentas de IA. O RomaneioFlow é distribuído sob uma [licença de uso gratuito com direitos reservados](LICENSE.txt).
+O RomaneioFlow é distribuído sob uma [licença de uso gratuito com direitos reservados](LICENSE.txt).
 
 Consulte as orientações de [privacidade](PRIVACY.md) antes de compartilhar arquivos e as de [segurança](SECURITY.md) para relatar problemas. O romaneio é um documento operacional de entrega.

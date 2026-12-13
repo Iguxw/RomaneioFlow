@@ -1,6 +1,6 @@
 LICENÇA DE USO GRATUITO — ROMANEIFLOW
 
-Idealização e desenvolvimento por Igor Santos, com apoio de ferramentas de IA.
+Idealização e desenvolvimento por Igor Santos.
 
 Os direitos patrimoniais sobre o RomaneioFlow são reservados. Esta licença
 estabelece os termos para o uso da versão publicada.
