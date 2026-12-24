@@ -1,4 +1,12 @@
-# Testes da série 4.2 Beta
+# Testes do RomaneioFlow
+
+## V3.1
+
+No Windows com Python 3.13, passaram 32 testes automatizados, incluindo os 22 testes da versão anterior. Os cenários da V3.1 verificam leitura de XML e chave em PDF, consulta com resposta simulada, reserva em outro rascunho, emissão com cópia no histórico, recuperação após falha de gravação, exportação XLSX e restauração do backup.
+
+O servidor local também foi testado pelo fluxo de importação, emissão e consulta do histórico. A consulta ao serviço com notas reais e a bipagem com leitor físico ainda precisam de validação em operação.
+
+## Série 4.2 Beta
 
 Em 12 de dezembro de 2026, os 22 testes automatizados passaram no Windows com Python 3.13.15 e Tcl/Tk 8.6.15.
 
