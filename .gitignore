@@ -13,6 +13,7 @@ outputs/
 *.zip
 *.bak
 *.png
+!docs/assets/romaneioflow.png
 *.jpg
 *.jpeg
 *.webp

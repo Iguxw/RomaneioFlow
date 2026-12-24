@@ -1,6 +1,8 @@
 # RomaneioFlow
 
-Aplicativo desktop para organizar cargas e gerar romaneios de entrega em PDF a partir de arquivos XML da NF-e modelo 55.
+![RomaneioFlow, geração de romaneios de entrega com um exemplo de PDF preenchido com dados fictícios](docs/assets/romaneioflow.png)
+
+O RomaneioFlow organiza carregamentos e gera comprovantes de entrega em PDF a partir de NF-e modelo 55. A V3.1 roda no navegador do próprio computador e guarda os rascunhos, as alocações e os documentos emitidos em SQLite.
 
 ## Problema e solução
 
@@ -14,26 +16,36 @@ Foi-se criado o RomaneioFlow para automatizar essa etapa. A equipe importa os XM
 
 ## Como usar no Windows
 
-1. Instale o Python 3.13 com Tcl/Tk e `pip`.
-2. Salve `Gerador_de_Romaneios.pyw` em uma pasta de sua escolha e abra o arquivo com um duplo clique. A primeira execução instala as bibliotecas ausentes usando o `pip` do Python associado ao arquivo. Essa etapa pode precisar de internet.
-3. Em **Editar empresa**, cadastre o remetente. Preencha **Motorista**, **Placa** e **Carregamento nº**.
-4. Clique em **Importar XML** e selecione os arquivos. O programa aceita a NF-e avulsa ou processada e extrai os dados de um documento por arquivo. A validação serve para a importação operacional e não consulta a SEFAZ.
-5. Selecione as notas na ordem desejada e clique em **Gerar romaneio PDF**. Use **Prévia PDF** para conferir o resultado antes de registrar o romaneio e **Exportar CSV** para obter a relação selecionada.
+Instale o Python 3.13 e abra o PowerShell na pasta do projeto. Crie o ambiente virtual, instale as dependências e inicie o aplicativo.
 
-O PDF de fechamento de carga é formatado para impressão em A4. O aplicativo preenche até oito comprovantes por página com os dados dos XMLs selecionados e repete o cabeçalho da carga e os espaços para assinaturas.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe RomaneioFlow.py
+```
 
-Em **Cadastros**, gerencie motoristas e placas, incluindo o veículo padrão do motorista. Em **Empresas**, alterne entre remetentes. **Histórico** aponta para o local original do PDF. **Backup** salva os cadastros e o histórico em JSON. Guarde os PDFs separadamente.
+O navegador abre automaticamente. Mantenha o PowerShell aberto enquanto usa o programa e pressione `Ctrl+C` para encerrar. No Linux, use `.venv/bin/python` nos comandos.
+
+## Fluxo de trabalho
+
+1. Abra um rascunho e preencha o carregamento, o motorista e a placa.
+2. Importe os XMLs ou informe as chaves numéricas de 44 dígitos da NF-e. Um leitor de código de barras em modo teclado pode registrar cada chave ao enviar Enter. Para um DANFE em PDF com texto, o aplicativo tenta identificar a chave e completar os campos com os XMLs disponíveis na base.
+3. Confira os dados e selecione as notas para emitir o romaneio A4. O PDF inclui campos para colher as assinaturas e fica disponível no histórico de emissões.
+4. Use o relatório XLSX para conferir as alocações e as emissões. Faça backups pelo aplicativo para preservar o banco e os PDFs arquivados.
+
+A consulta online é opcional, começa desativada e envia a chave de NF-e ao Consulta DANFE quando autorizada no aplicativo. Quando o serviço está indisponível ou não retorna o XML, use a importação local ou o preenchimento manual. A integração depende dos limites e do formato publicados pelo provedor. [Documentação do Consulta DANFE](https://consultadanfe.com/api)
+
+O executável da beta anterior continua disponível no [release v4.2.0-beta.1](https://github.com/Iguxw/RomaneioFlow/releases/tag/v4.2.0-beta.1). A V3.1 utiliza a pasta `~/.romaneioflow` por padrão e consegue importar o `dados.json` das versões web anteriores. Os cadastros da antiga versão Tkinter ficam em uma base separada.
 
 ## Desenvolvimento
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe Gerador_de_Romaneios.pyw
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-No Linux, use `.venv/bin/python` e execute os testes com `xvfb-run -a` quando não houver uma sessão gráfica. A suíte gera dados fictícios em diretórios temporários.
+No Linux, use `.venv/bin/python` e execute a suíte completa com `xvfb-run -a` em ambientes sem interface gráfica, pois ela inclui a versão Tkinter. Os testes usam dados fictícios, diretórios temporários e respostas simuladas para a consulta externa. [Relatório de testes](TESTES.md)
 
 ## Autoria, licença e dados
 

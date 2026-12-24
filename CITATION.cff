@@ -5,4 +5,4 @@ type: software
 authors:
   - given-names: Igor
     family-names: Santos
-version: 4.2.0-beta.1
+version: "3.1"
